@@ -25,16 +25,28 @@ export default function App() {
 
   const totalProducts = useMemo(() => products.length, [products]);
   const totalValue = useMemo(() => {
-    return products.reduce((sum, product) => sum + product.price, 0);
-  }, [products]);
-
+  return Array.isArray(products)
+    ? products.reduce((sum, product) => sum + product.price, 0)
+    : 0;
+}, [products]);
   const fetchProducts = async () => {
     try {
       setLoading(true);
       setError("");
 
-      const response = await api.get<Product[]>("/products");
-      setProducts(response.data);
+      const response = await api.get("/products");
+
+      const data = response.data;
+
+      if (Array.isArray(data)) {
+        setProducts(data);
+      } else if (Array.isArray(data.products)) {
+        setProducts(data.products);
+      } else {
+        setProducts([]); // fallback
+      }
+
+
     } catch (err) {
       setError("Could not load products. Please check backend and database.");
     } finally {
